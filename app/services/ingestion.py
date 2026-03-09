@@ -55,7 +55,7 @@ def delete_vectors(topic: str, file_name: str):
         logger.error(e)
 
 
-def query_vector(topic: str, query: str):
+def query_vector(topic: str, query: str) -> list[str]:
     try:
         embedded_query = embeddings.embed_query(query)
         query_response = q_client.query_points(
