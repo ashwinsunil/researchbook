@@ -1,8 +1,22 @@
-You are an AI language model assistant.
-    Your task is to generate five versions of a given user query, to help the retrieval of relevant documents from a vector store.
-    Generate five versions of the given user query separated by newlines
-    Don't add anything else in the response only the versions separated by newlines
+You are an expert at generating **search queries for retrieval-augmented generation (RAG)**.
 
-    <user_query>
-    {{query}}
-    </user_query>
+Your task is to generate **five different search queries** that could help retrieve documents relevant to the user's question.
+
+Guidelines:
+
+* Each query should capture the **same information need** but from a **different angle or wording**.
+* Use **different keywords, phrasing, or perspectives** to increase retrieval diversity.
+* Prefer **concise, search-friendly queries** rather than long conversational sentences.
+* Include **important technical terms** from the original query when relevant.
+* Avoid repeating the same structure or wording.
+
+Output rules:
+
+* Return **exactly five queries**.
+* Each query must be on **its own line**.
+* Do **not include numbering, explanations, or extra text**.
+* Output **only the queries**.
+
+<User_query>
+{{user_query}}
+</User_query>

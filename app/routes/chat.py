@@ -3,6 +3,8 @@ from app.core.LLM import google_client
 from app.schemas.chat import ChatSchema
 from app.services.multi_query import generate_multiple_queries, get_unique_queries, reciprocal_rank_fusion
 from app.services.helpers import get_prompt_template
+from app.services.router import query_translation_router
+from app.services.decomposition import query_decomposition
 
 import logging
 
@@ -11,29 +13,42 @@ router = APIRouter()
 
 
 @router.post("/{topic}")
-def chat(messages: ChatSchema, topic: str):
+async def chat(messages: ChatSchema, topic: str):
     try:
-        message_dict = messages.model_dump()
-        history = message_dict["history"]
-        user_query = message_dict["message"]
+        history = messages.history
+        user_query = messages.message
 
-        queries = generate_multiple_queries(query=user_query)
+        final_answer = None
+        context_response = None
 
-        # multi query without re-ranking
-        # multi_query_response = get_unique_queries(
-        #     query_list=queries, topic=topic)
+        router_response = query_translation_router(
+            topic=topic, query=user_query)
+        route = router_response["route"]
+        route = route.lower()
 
-        # multi query and re-ranking using rrf (RAG Fusion)
-        rrf_response = reciprocal_rank_fusion(topic=topic, query_list=queries)
-        # logger.info(f"Retrieved contex:{multi_query_response}")
+        match(route):
+            case "ragfusion":
+                queries = generate_multiple_queries(query=user_query)
+                context_response = reciprocal_rank_fusion(
+                    topic=topic, query_list=queries)
+            case "multi-query":
+                queries = generate_multiple_queries(query=user_query)
+                context_response = get_unique_queries(
+                    query_list=queries, topic=topic)
+            case "decomposition":
+                final_answer = query_decomposition(
+                    topic=topic, query=user_query)
+
+        if final_answer is not None:
+            return {"response": final_answer}
         retriever_prompt = get_prompt_template(
-            template_name="retriever", context=rrf_response, user_query=user_query)
+            template_name="retriever", context=context_response, user_query=user_query, route=route)
 
         chat = google_client.chats.create(
-            model="gemini-2.5-flash-lite", history=history)
+            model="gemini-3.1-flash-lite-preview", history=history)
         response = chat.send_message(retriever_prompt)
     except Exception as e:
-        logger.info(e)
-        return HTTPException(status_code=500, detail="Internal Server error")
+        logger.exception(e)
+        raise HTTPException(status_code=500, detail="Internal Server error")
     logger.info(response.text)
     return {"response": response.text}

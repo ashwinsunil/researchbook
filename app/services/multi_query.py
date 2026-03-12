@@ -5,9 +5,9 @@ from app.services.helpers import get_prompt_template
 
 def generate_multiple_queries(query: str) -> list[str]:
     multi_query_prompt = get_prompt_template(
-        template_name="multi_query", query=query)
+        template_name="multi_query", user_query=query)
     queries = google_client.models.generate_content(
-        model="gemini-2.5-flash-lite", contents=multi_query_prompt)
+        model="gemini-3.1-flash-lite-preview", contents=multi_query_prompt)
     query_list = queries.text.split("\n")
     return query_list
 
