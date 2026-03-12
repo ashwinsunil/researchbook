@@ -41,12 +41,12 @@ async def chat(messages: ChatSchema, topic: str):
 
         if final_answer is not None:
             return {"response": final_answer}
-        retriever_prompt = get_prompt_template(
-            template_name="retriever", context=context_response, user_query=user_query, route=route)
+        generator_prompt = get_prompt_template(
+            template_name="generator", context=context_response, user_query=user_query, route=route)
 
         chat = google_client.chats.create(
             model="gemini-3.1-flash-lite-preview", history=history)
-        response = chat.send_message(retriever_prompt)
+        response = chat.send_message(generator_prompt)
     except Exception as e:
         logger.exception(e)
         raise HTTPException(status_code=500, detail="Internal Server error")
