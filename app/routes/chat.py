@@ -5,7 +5,7 @@ from app.services.multi_query import generate_multiple_queries, get_unique_queri
 from app.services.helpers import get_prompt_template
 from app.services.router import query_translation_router
 from app.services.decomposition import query_decomposition
-
+from app.services.step_back import generate_step_back_context
 import logging
 
 logger = logging.getLogger(__name__)
@@ -38,6 +38,11 @@ async def chat(messages: ChatSchema, topic: str):
             case "decomposition":
                 final_answer = query_decomposition(
                     topic=topic, query=user_query)
+            case "step-back":
+                context_response = generate_step_back_context(
+                    topic=topic, user_query=user_query)
+            case _:
+                final_answer = "Could not find relevant context for the query"
 
         if final_answer is not None:
             return {"response": final_answer}

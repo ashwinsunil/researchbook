@@ -12,7 +12,7 @@ def query_translation_router(topic: str, query: str) -> RouterResponse:
         prompt = get_prompt_template(
             template_name="router", topic=topic, user_query=query)
         response = google_client.models.generate_content(
-            model="gemini-3.1-flash-lite-preview",
+            model="gemini-2.5-flash-lite",
             config={
                 "response_json_schema": RouterResponse.model_json_schema(),
                 "response_mime_type": "application/json"
