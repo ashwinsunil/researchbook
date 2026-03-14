@@ -19,7 +19,7 @@ def query_decomposition(topic: str, query: str):
         return response
     except Exception as e:
         logger.exception(e)
-        return e
+        raise
 
 
 def execute_decomposition(decomposed_queries: list[str], topic: str):
@@ -38,7 +38,7 @@ def execute_decomposition(decomposed_queries: list[str], topic: str):
         return answer
     except Exception as e:
         logger.exception(e)
-        return e
+        raise
 
 
 def format_qa(question: str, answer: str):

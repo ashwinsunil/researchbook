@@ -2,6 +2,8 @@ from fastapi import APIRouter, HTTPException
 from app.schemas.topic import Topic
 from app.schemas.message import MessageResponse
 from app.core.config import storage_path
+import logging
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -15,7 +17,7 @@ async def create_topic(topic: Topic):
     except FileExistsError:
         raise HTTPException(status_code=409, detail="topic already exists")
     except Exception as e:
-        print(e)
+        logger.exception(e)
         raise HTTPException(status_code=500, detail="Internal Server Error")
 
 

@@ -77,6 +77,7 @@ def delete_vectors(topic: str, file_name: str):
         logger.info(q_client.count(topic))
     except Exception as e:
         logger.error(e)
+        raise
 
 
 def query_vector(topic: str, query: str) -> list[str]:
@@ -109,3 +110,4 @@ def query_vector(topic: str, query: str) -> list[str]:
         return query_response_texts
     except Exception as e:
         logger.exception(e)
+        raise

@@ -24,6 +24,7 @@ async def chat(messages: ChatSchema, topic: str):
         router_response = query_translation_router(
             topic=topic, query=user_query)
         route = router_response["route"]
+        logger.info(f"Query translation route selected:{route}")
         route = route.lower()
 
         match(route):

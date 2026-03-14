@@ -31,7 +31,7 @@ async def upload(topic: str, file: UploadFile, background_tasks: BackgroundTasks
         return {"message": f"File uploaded to {topic}"}
 
     except Exception as e:
-        print(e)
+        logger.exception(e)
         raise HTTPException(status_code=500, detail="Internal server error")
     finally:
         file.file.close()

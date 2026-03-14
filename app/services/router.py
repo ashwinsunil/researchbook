@@ -22,4 +22,4 @@ def query_translation_router(topic: str, query: str) -> RouterResponse:
         return RouterResponse.model_dump(route)
     except Exception as e:
         logger.exception(e)
-        return e
+        raise

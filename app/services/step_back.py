@@ -17,4 +17,4 @@ def generate_step_back_context(topic: str, user_query: str) -> list[str]:
         return context
     except Exception as e:
         logger.exception(e)
-        return e
+        raise
